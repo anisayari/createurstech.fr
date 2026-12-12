@@ -1,6 +1,7 @@
 ---
 permalink: /404.html
 layout: default
+title: Page introuvable
 ---
 
 <style type="text/css" media="screen">
@@ -9,7 +10,11 @@ layout: default
     max-width: 600px;
     text-align: center;
   }
-  h1 {
+  .container a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .container h2 {
     margin: 30px 0;
     font-size: 4em;
     line-height: 1;
@@ -18,8 +23,9 @@ layout: default
 </style>
 
 <div class="container">
-  <h1>404</h1>
+  <h2>404</h2>
 
-  <p><strong>Page not found :(</strong></p>
-  <p>The requested page could not be found.</p>
+  <p><strong>Page introuvable</strong></p>
+  <p>Cette adresse ne correspond à aucune page de l’annuaire.</p>
+  <p><a href="{{ '/' | relative_url }}">Retrouver les créateurs et créatrices</a></p>
 </div>

@@ -5,14 +5,14 @@
 
   <body>
     <picture class="BackgroundImage" aria-hidden="true">
-      <source srcset="assets/images/background.avif" type="image/avif">
-      <source srcset="assets/images/background.webp" type="image/webp">
-      <img src="assets/images/background.png" alt="">
+      <source srcset="{{ '/assets/images/background.avif' | relative_url }}" type="image/avif">
+      <source srcset="{{ '/assets/images/background.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/images/background.png' | relative_url }}" alt="">
     </picture>
 
     {%- include header.html -%}
 
-    <main class="page-content" aria-label="Content">
+    <main class="page-content" aria-label="Contenu">
       <div class="wrapper">
         {{ content }}
       </div>

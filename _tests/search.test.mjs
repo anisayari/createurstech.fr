@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { indexCreator, matchesCreator, searchTerms } from '../assets/js/filterAndSearch.js';
+import { indexCard, indexCreator, matchesCreator, searchTerms } from '../assets/js/filterAndSearch.js';
 
 const creator = indexCreator('Élise  · Développement C++ et [Rust]', ['youtube', 'twitch', 'design_ui/ux']);
 
@@ -25,4 +25,20 @@ test('plateforme, sujet et recherche se combinent sans sélecteur CSS', () => {
   assert.equal(matchesCreator(creator, ['twitch', 'dev_web'], []), false);
   assert.equal(matchesCreator(creator, ['twitch', 'design_ui/ux'], ['devops']), false);
   assert.ok(matchesCreator(indexCreator('IA', ['ia_&_machine_learning']), ['ia_&_machine_learning'], []));
+});
+
+test('les classes de présentation et compteurs ne deviennent pas des mots-clés', () => {
+  const elements = {
+    '.Card__name': { textContent: '@Élise' },
+    '.Card__description': { textContent: 'Programmer en C++' },
+  };
+  const entry = indexCard({
+    classList: ['Card', 'twitch', 'dev_web'],
+    textContent: 'E @Élise Programmer en C++ Twitter 2,7 k',
+    querySelector: selector => elements[selector],
+  });
+  assert.ok(matchesCreator(entry, ['twitch'], searchTerms('C++ elise dev web')));
+  for (const noise of ['Card', '2,7', 'Twitter']) {
+    assert.equal(matchesCreator(entry, [], searchTerms(noise)), false);
+  }
 });

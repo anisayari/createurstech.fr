@@ -25,7 +25,7 @@ image: logo.png
 baseurl: "" # the subpath of your site, e.g. /blog
 url: https://createurstech.fr
 author : Open Source
-logo : /logo/png
+logo: /logo.png
 
 # Build settings
 #theme: minima

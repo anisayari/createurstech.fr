@@ -48,12 +48,30 @@
     align-items: center;
   }
 
-  &__profileImage {
-    display: block;
+  &__avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: #48244c;
     height: $profil-image-size;
     width: $profil-image-size;
     border: rgb(204, 0, 255) solid 3px;
     border-radius: 50%;
+  }
+
+  &__avatar::before {
+    content: attr(data-initial);
+  }
+
+  &__profileImage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #48244c;
   }
 
   &__name {
@@ -85,10 +103,17 @@
     font-size: .75rem;
     gap: .5em;
 
-    img {
+    img,
+    &__icon {
+      fill: currentColor;
       transform: translateY(0.15em);
       width: 1em;
-      height: auto;
+      height: 1em;
+    }
+
+    &--twitch img {
+      background: white;
+      border-radius: 20%;
     }
 
     &--youtube {
@@ -253,7 +278,15 @@ input[type=search] {
   padding-left: 1.2rem;
 }
 
-.search > img {
+.search-field {
+  display: inline-block;
+  max-width: 100%;
+  position: relative;
+  vertical-align: middle;
+}
+
+.search-icon {
+  pointer-events: none;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);

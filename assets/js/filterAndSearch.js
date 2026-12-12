@@ -12,10 +12,18 @@ export function matchesCreator(creator, filters, words) {
 
 export function indexCreator(text, classes) {
   const tags = new Set(classes);
+  tags.delete('Card');
   const topics = Array.from(tags, tag => tag.replaceAll('_', ' ')).join(' ');
   return { tags, text: normalizeSearch(text + ' ' + topics) };
 }
 
 export function searchTerms(value) {
   return normalizeSearch(value).split(' ').filter(Boolean);
+}
+
+export function indexCard(card) {
+  // Ignore counters, decorative initials and social link labels.
+  const name = card.querySelector('.Card__name').textContent;
+  const description = card.querySelector('.Card__description').textContent;
+  return indexCreator(name + ' ' + description, card.classList);
 }

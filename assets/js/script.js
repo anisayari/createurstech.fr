@@ -1,4 +1,4 @@
-import { indexCreator, matchesCreator, searchTerms } from './filterAndSearch.js';
+import { indexCard, matchesCreator, searchTerms } from './filterAndSearch.js';
 
 const grid = document.querySelector('.Grid');
 const cards = Array.from(grid.querySelectorAll('.Card'));
@@ -10,12 +10,26 @@ const dialog = document.querySelector('#display-card-container');
 const slot = dialog.querySelector('.preview');
 const reset = document.querySelector('#reset-filters');
 
+// A failed remote avatar should reveal the local initial, even when it
+// failed before this module loaded or belongs to the cloned dialog card.
+function watchAvatars(root) {
+  for (const image of root.querySelectorAll('.Card__profileImage')) {
+    image.addEventListener('error', () => image.remove(), { once: true });
+    if (image.complete && !image.naturalWidth) image.remove();
+  }
+}
+watchAvatars(grid);
+
 const shortNumber = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 });
 for (const el of grid.querySelectorAll('.follower-counter')) {
   const value = Number(el.textContent.trim());
   if (!Number.isFinite(value)) continue;
   el.title = value.toLocaleString('fr-FR');
   el.textContent = shortNumber.format(value);
+  const link = el.closest('a');
+  const label = link.getAttribute('aria-label');
+  const unit = value > 1 ? 'abonnés' : 'abonné';
+  link.setAttribute('aria-label', label + ', ' + el.title + ' ' + unit);
 }
 
 // Donner à chaque créateur la même chance d’être en tête, une fois par visite.
@@ -25,7 +39,7 @@ for (let i = cards.length - 1; i > 0; i--) {
 }
 grid.append(...cards);
 const entries = cards.map(card => ({
-  card, creator: indexCreator(card.textContent, card.classList),
+  card, creator: indexCard(card),
 }));
 let visible = [];
 
@@ -71,6 +85,7 @@ random.addEventListener('click', () => {
   if (!visible.length || dialog.open) return;
   const card = visible[Math.floor(Math.random() * visible.length)].cloneNode(true);
   slot.replaceChildren(card);
+  watchAvatars(card);
   dialog.showModal();
   document.body.classList.add('no-scroll');
 });
