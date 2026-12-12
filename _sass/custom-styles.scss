@@ -8,14 +8,20 @@
   margin: auto;
 }
 
-.Grid__sizer {
-  align-self: flex-start;
-  @media all and (max-width: 768px) {
-    width: 50%;
-  }
-  @media all and (min-width: 768px) {
-    width: 25%;
-  }
+.Grid .Card[hidden],
+.search button[hidden] {
+  display: none;
+}
+
+#result-count {
+  margin: .25rem $card-space 1rem;
+}
+
+.button:focus-visible,
+.close:focus-visible,
+.quicksearch:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
 }
 
 .Card {
@@ -166,7 +172,7 @@ label[for="search"] {
 Buttons
 */
 .button:active,
-.button.is-checked {
+.button[aria-pressed="true"] {
   background: linear-gradient(#B848AC, #DE3765);
   border-color: #DE3765 !important;
   color: #fff !important;
@@ -233,6 +239,7 @@ Search
 }
 
 input[type=search] {
+  max-width: 100%;
   height: 2rem;
   color: #F8F8F8;
   background: none;
@@ -263,47 +270,46 @@ input[type=search]::placeholder {
 /*
 Display a random creator
 */
-#diplayed-card {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  max-width: 40ch;
-  height: auto;
-  max-height: min(80vh, 25rem);
-  margin: 0;
-}
-
 #display-card-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 100;
-  height: 100%;
-  width: 100%;
-  padding: 2rem 1.5rem;
+  width: 40ch;
+  max-width: calc(100% - 2rem);
+  margin: auto;
+  padding: 2.75rem .75rem .75rem;
+  color: inherit;
+  background: #222;
+  border: none;
+  border-radius: 1.25rem;
 
-  &::before {
-    position: absolute;;
-    top: 0;
-    left: 0;
-    z-index: -1;
-    height: 100%;
+  &::backdrop {
+    background: rgba(0, 0, 0, .85);
+  }
+
+  .Card {
     width: 100%;
-    background-color: black;
-    backdrop-filter: blur(53px);
-    content: '';
-    opacity: 0.85;
+    margin: 0;
+    height: auto;
+    max-height: 70vh;
+  }
+
+  .close {
+    position: absolute;
+    top: .25rem;
+    right: .75rem;
+    color: #fff;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    cursor: pointer;
   }
 }
 
-.close {
-  position: absolute;
-  top: 15px;
-  right: 35px;
-  color: #f1f1f1;
-  font-size: 40px;
-  font-weight: bold;
-  transition: 0.3s;
-  cursor: pointer;
+#random-creator:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .Grid .Card {
+    width: 98%;
+  }
 }

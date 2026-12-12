@@ -56,3 +56,14 @@ Vous pouvez contribuer en forkant le projet et en faisant une pull request sur l
 - [x] Ajouter un bouton aléatoire pour afficher un créateur aléatoire
 - [x] Add shuffle order for each refresh
 - [x] Add Readmore on card instead of scroll
+
+## Vérifier la recherche
+
+L’annuaire combine plateforme, sujet et mots-clés. La recherche ignore les
+accents et l’ordre des mots. Les signes de ponctuation restent littéraux.
+Le bouton Aléatoire propose uniquement les profils affichés. Échap ferme la
+fiche et rend le focus au bouton.
+
+Les tests de filtrage fonctionnent hors connexion avec Node.js 24.
+
+    node --test _tests/search.test.mjs

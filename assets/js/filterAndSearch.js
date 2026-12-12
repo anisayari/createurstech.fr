@@ -1,77 +1,21 @@
-var qsRegex;
-var buttonFilter;
+// Les descriptions, les noms et les sujets participent à la recherche.
+// Les caractères de ponctuation (C++, [.NET], etc.) restent littéraux.
+export function normalizeSearch(text) {
+  return text.toLocaleLowerCase('fr').normalize('NFD')
+    .replace(/\p{M}+/gu, '').replace(/\s+/g, ' ').trim();
+}
 
+export function matchesCreator(creator, filters, words) {
+  return filters.every(tag => !tag || creator.tags.has(tag))
+    && words.every(word => creator.text.includes(word));
+}
 
-var $grid = $('.Grid').isotope({
-    itemSelector: '.Card',
-    percentPosition: true,
-    layoutMode: 'masonry',
-    masonry: {
-      columnWidth: '.Grid__sizer'
-    },
-    filter: function() {
-      $this = $(this)
-      var searchResult = qsRegex ? $this.text().match( qsRegex ) : true;
-      var buttonResult = buttonFilter ? $this.is( buttonFilter ) : true;
-      return searchResult && buttonResult;
-    }
-  });
-  $grid.isotope('shuffle')
+export function indexCreator(text, classes) {
+  const tags = new Set(classes);
+  const topics = Array.from(tags, tag => tag.replaceAll('_', ' ')).join(' ');
+  return { tags, text: normalizeSearch(text + ' ' + topics) };
+}
 
-  var filters = {};
-  
-  $('.filters').on( 'click', '.button', function( event ) {
-     var $button = $( event.currentTarget );
-    var $buttonGroup = $button.parents('.button-group');
-    var filterGroup = $buttonGroup.attr('data-filter-group');
-      filters[ filterGroup ] = $button.attr('data-filter').replace(/ /g,"_").toLowerCase().toLowerCase().replace(/[!"#$%&'()+,\/:;<=>?@[\\\]^`{|}~]/g, "\\\$&");
-    var filterValue = concatValues( filters );
-    buttonFilter = filterValue;
-  $grid.isotope()    
-});
-      
-  $('.button-group').each( function( i, buttonGroup ) {
-    var $buttonGroup = $( buttonGroup );
-    $buttonGroup.on( 'click', 'button', function( event ) {
-      $buttonGroup.find('.is-checked').removeClass('is-checked');
-      var $button = $( event.currentTarget );
-      $button.addClass('is-checked');
-    });
-  });
-  
-  // flatten object by concatting values
-  function concatValues( obj ) {
-    var value = '';
-    for ( var prop in obj ) {
-      value += obj[ prop ];
-    }
-    return value;
-  }
-
-$("button.button_plateform").click()
-$("button.button_categorie").click()
-      // quick search regex
-  var qsRegex;
-  
-  // init Isotope
-  
-  // use value of search field to filter
-  var $quicksearch = $('.quicksearch').keyup( debounce( function() {
-    qsRegex = new RegExp( $quicksearch.val(), 'gi' );
-    $grid.isotope();
-  }, 200 ) );
-  
-  // debounce so filtering doesn't happen every millisecond
-  function debounce( fn, threshold ) {
-    var timeout;
-    threshold = threshold || 100;
-    return function debounced() {
-      clearTimeout( timeout );
-      var args = arguments;
-      var _this = this;
-      function delayed() {
-        fn.apply( _this, args );
-      }
-      timeout = setTimeout( delayed, threshold );
-    };
-  }
+export function searchTerms(value) {
+  return normalizeSearch(value).split(' ').filter(Boolean);
+}

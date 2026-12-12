@@ -1,103 +1,87 @@
-function unfold(elem) {
-    var description = elem.parentElement.getElementsByClassName("description")[0];
-    if (description.classList.contains("fold")) {
-        description.classList.remove("fold")
-        description.classList.add("unfold")
+import { indexCreator, matchesCreator, searchTerms } from './filterAndSearch.js';
 
-        elem.innerHTML = "Voir moins"
+const grid = document.querySelector('.Grid');
+const cards = Array.from(grid.querySelectorAll('.Card'));
+const groups = Array.from(document.querySelectorAll('[data-filter-group]'));
+const search = document.querySelector('#search');
+const count = document.querySelector('#result-count');
+const random = document.querySelector('#random-creator');
+const dialog = document.querySelector('#display-card-container');
+const slot = dialog.querySelector('.preview');
+const reset = document.querySelector('#reset-filters');
 
-    } else if (description.classList.contains("unfold")) {
-        description.classList.remove("unfold")
-
-        description.classList.add("fold")
-        elem.innerHTML = "Voir plus"
-    }
-    refreshCards()
-
+const shortNumber = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 });
+for (const el of grid.querySelectorAll('.follower-counter')) {
+  const value = Number(el.textContent.trim());
+  if (!Number.isFinite(value)) continue;
+  el.title = value.toLocaleString('fr-FR');
+  el.textContent = shortNumber.format(value);
 }
 
-function refreshCards() {
-    /*Refresh card position*/
-    var $grid = $('.Grid').isotope({
-        itemSelector: '.card'
-    })
-    $grid.isotope();
+// Donner à chaque créateur la même chance d’être en tête, une fois par visite.
+for (let i = cards.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [cards[i], cards[j]] = [cards[j], cards[i]];
 }
-window.onload = function(){
-    refreshCards()
-}
-/*
-window.onload = function () {
-    var descriptions = document.getElementsByClassName("description");
-    for (element of descriptions) {
-        var lengh = element.innerText.length;
-        if (lengh > 150 && !(lengh < 175)) {
-            element.classList.add("fold");
-            element.parentElement.innerHTML += "<span class='read-more' onclick='unfold(this)'>Voir plus</span>";
-        }
-    }
-    refreshCards()
-}
+grid.append(...cards);
+const entries = cards.map(card => ({
+  card, creator: indexCreator(card.textContent, card.classList),
+}));
+let visible = [];
 
-*/
-
-
-for (element of document.getElementsByClassName("follower-counter")) {
-    nFormatter(element)
-}
-function nFormatter(elm) {
-    num = elm.innerText;
-    digits = 1;
-    const lookup = [
-      { value: 1, symbol: "" },
-      { value: 1e3, symbol: "k" },
-      { value: 1e6, symbol: "M" },
-      { value: 1e9, symbol: "G" },
-      { value: 1e12, symbol: "T" },
-      { value: 1e15, symbol: "P" },
-      { value: 1e18, symbol: "E" }
-    ];
-    const rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
-    var item = lookup.slice().reverse().find(function(item) {
-      return num >= item.value;
-    });
-    elm.innerText = item ? (num / item.value).toFixed(digits).replace(rx, "$1") + item.symbol : "0";
+function applyFilters() {
+  const words = searchTerms(search.value);
+  const filters = groups.map(group => group.querySelector('[aria-pressed="true"]').dataset.filter);
+  visible = [];
+  for (const { card, creator } of entries) {
+    card.hidden = !matchesCreator(creator, filters, words);
+    if (!card.hidden) visible.push(card);
   }
-var randomCardDiplayed = false;
-
-function displayCard(card){
-    var display = document.getElementById("display-card-container")
-    display.innerHTML = "";
-    display.appendChild(card);
-    card.style = ""
-    card.id = "diplayed-card"
-    display.hidden = false;
-    display.innerHTML += " <span class='close'>×</span>"
-    document.body.classList.add("no-scroll")
-    $(display).click(function(event) {
-        if(!$(event.target).closest('#diplayed-card').length){
-            hideCard();
-        }
-      });
+  random.disabled = !visible.length;
+  reset.hidden = !words.length && !filters.some(Boolean);
+  count.textContent = visible.length === 0
+    ? 'Aucun profil trouvé. Essayez un autre mot ou effacez les filtres.'
+    : visible.length + (visible.length === 1 ? ' profil trouvé' : ' profils trouvés');
 }
 
-function hideCard(){
-    var display = document.getElementById("display-card-container")
-    display.innerHTML = "";
-    display.hidden = true;
-    document.body.classList.remove("no-scroll")
-    randomCardDiplayed = false;
+function select(group, selected) {
+  for (const button of group.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button === selected));
+  }
 }
 
-function shuffleCard(){
-    if(!randomCardDiplayed){
-        var cards = document.getElementsByClassName("Card");
-        var randIndex = Math.floor(Math.random() * cards.length)
-        var card = cards[randIndex]
-        var duplicateCard = card.cloneNode(true);
-        displayCard(duplicateCard)
-    }else{
-        hideCard()
-    }
-    randomCardDiplayed = !randomCardDiplayed;
+for (const group of groups) {
+  group.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    select(group, button);
+    applyFilters();
+  });
 }
+
+search.addEventListener('input', applyFilters);
+reset.addEventListener('click', () => {
+  search.value = '';
+  for (const group of groups) select(group, group.querySelector('[data-filter=""]'));
+  applyFilters();
+  search.focus();
+});
+
+random.addEventListener('click', () => {
+  if (!visible.length || dialog.open) return;
+  const card = visible[Math.floor(Math.random() * visible.length)].cloneNode(true);
+  slot.replaceChildren(card);
+  dialog.showModal();
+  document.body.classList.add('no-scroll');
+});
+dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  if (event.target === dialog) dialog.close();
+});
+dialog.addEventListener('close', () => {
+  slot.replaceChildren();
+  document.body.classList.remove('no-scroll');
+  random.focus();
+});
+
+applyFilters();
